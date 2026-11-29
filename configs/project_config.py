@@ -18,3 +18,7 @@ SOURCE_VOLUME_PATH = f'/Volumes/{CATALOG}/{SOURCE_VOLUME_SCHEMA}/{SOURCE_VOLUME_
 
 FILE_NAME = 'human_resources_dataset_2026.csv'
 FILE_PATH = f'{SOURCE_VOLUME_PATH}/{FILE_NAME}'
+
+# Tables (catalog.schema.table)
+BRONZE_EMPLOYEE_TABLE = f'{CATALOG}.bronze.employee'
+SILVER_EMPLOYEE_TABLE = f'{CATALOG}.silver.employee'
