@@ -22,3 +22,6 @@ FILE_PATH = f'{SOURCE_VOLUME_PATH}/{FILE_NAME}'
 # Tables (catalog.schema.table)
 BRONZE_EMPLOYEE_TABLE = f'{CATALOG}.bronze.employee'
 SILVER_EMPLOYEE_TABLE = f'{CATALOG}.silver.employee'
+GOLD_EMPLOYEE_TABLE = f'{CATALOG}.gold.employee'
+GOLD_DIM_DEPARTMENT_TABLE = f'{CATALOG}.gold.dim_department'
+GOLD_DIM_JOB_ROLE_TABLE = f'{CATALOG}.gold.dim_job_role'
