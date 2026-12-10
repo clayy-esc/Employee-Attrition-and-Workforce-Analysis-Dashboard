@@ -19,6 +19,9 @@ SOURCE_VOLUME_PATH = f'/Volumes/{CATALOG}/{SOURCE_VOLUME_SCHEMA}/{SOURCE_VOLUME_
 FILE_NAME = 'human_resources_dataset_2026.csv'
 FILE_PATH = f'{SOURCE_VOLUME_PATH}/{FILE_NAME}'
 
+# AWS S3 external table (Alternative)
+S3_EMPLOYEE_TABLE = f'{CATALOG}.{SOURCE_VOLUME_SCHEMA}.human_resources_dataset_s3'
+
 # Tables (catalog.schema.table)
 BRONZE_EMPLOYEE_TABLE = f'{CATALOG}.bronze.employee'
 SILVER_EMPLOYEE_TABLE = f'{CATALOG}.silver.employee'
