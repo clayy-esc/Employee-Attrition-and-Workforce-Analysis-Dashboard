@@ -1,5 +1,3 @@
-"""Bronze layer - raw ingestion of the HR source table."""
-
 from pyspark import pipelines as dp
 from pyspark.sql import functions as F
 
@@ -7,7 +5,7 @@ SOURCE_TABLE = "hr_catalog.source.human_resources_dataset_s3"
 
 
 @dp.materialized_view(
-    name="hr_catalog.hr_etl.bronze_employee",
+    name="hr_catalog.job_elt.bronze_employee",
     comment="Bronze layer - raw copy of the HR source dataset with ingestion audit columns.",
 )
 @dp.expect_or_drop("valid_employee_id", "employee_id IS NOT NULL")

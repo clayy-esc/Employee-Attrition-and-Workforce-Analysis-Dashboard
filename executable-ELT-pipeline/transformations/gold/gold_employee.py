@@ -1,9 +1,7 @@
-"""Gold layer - enriched employee fact table for attrition and workforce analysis."""
-
 from pyspark import pipelines as dp
 from pyspark.sql import functions as F
 
-SILVER_TABLE = "hr_catalog.hr_etl.silver_employee"
+SILVER_TABLE = "hr_catalog.job_elt.silver_employee"
 
 
 def add_band(df, source_col, band_col, cuts, labels):
@@ -38,7 +36,7 @@ BANDS = [
 
 
 @dp.materialized_view(
-    name="hr_catalog.hr_etl.gold_employee",
+    name="hr_catalog.job_elt.gold_employee",
     comment="Gold layer - enriched employee fact table with attrition flag, AI tool usage, and 11 banded dimensions.",
 )
 def gold_employee():

@@ -1,9 +1,7 @@
-"""Silver layer - cleaned, deduplicated employee data with category mappings."""
-
 from pyspark import pipelines as dp
 from pyspark.sql import functions as F
 
-BRONZE_TABLE = "hr_catalog.hr_etl.bronze_employee"
+BRONZE_TABLE = "hr_catalog.job_elt.bronze_employee"
 
 # String columns to trim (empty strings become NULL)
 STRING_COLUMNS = [
@@ -26,7 +24,7 @@ INT_ROUND_COLUMNS = [
 
 
 @dp.materialized_view(
-    name="hr_catalog.hr_etl.silver_employee",
+    name="hr_catalog.job_elt.silver_employee",
     comment="Silver layer - cleaned, deduplicated employee data with normalized values and category mappings.",
 )
 @dp.expect_or_drop("valid_employee_id", "employee_id IS NOT NULL")
