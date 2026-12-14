@@ -1,6 +1,6 @@
 # Employee Attrition and Workforce Analysis Pipeline
 
-An end-to-end data engineering and business intelligence project on the Databricks lakehouse. The same HR dataset reaches the lakehouse in two ways, from Amazon S3 and as an uploaded CSV, and is processed through the medallion architecture (Bronze, Silver, Gold) in Unity Catalog. The ETL was first built manually in notebooks, then recreated as a Spark Declarative Pipeline that a Databricks Job runs. The gold tables feed a 5-page Power BI dashboard on attrition and workforce analysis.
+An end-to-end data engineering and business intelligence project on the Databricks lakehouse. The same HR dataset reaches the lakehouse in two ways, from Amazon S3 and as an uploaded CSV, and is processed through the medallion architecture (Bronze, Silver, Gold) in Unity Catalog. The ELT was first built manually in notebooks, then recreated as a Spark Declarative Pipeline that a Databricks Job runs. The gold tables feed a 5-page Power BI dashboard on attrition and workforce analysis.
 
 ## Architecture
 
@@ -12,7 +12,7 @@ An end-to-end data engineering and business intelligence project on the Databric
 
 </div>
 
-Data moves from an Amazon S3 bucket through a Unity Catalog external location, secured by an AWS IAM role, into the `source`, `bronze`, `silver` and `gold` schemas of the Databricks lakehouse. Power BI reads the gold tables. The Spark Declarative Pipeline starts from the S3 external table, while the manual ETL starts from the CSV uploaded to the `source` volume.
+Data moves from an Amazon S3 bucket through a Unity Catalog external location, secured by an AWS IAM role, into the `source`, `bronze`, `silver` and `gold` schemas of the Databricks lakehouse. Power BI reads the gold tables. The Spark Declarative Pipeline starts from the S3 external table, while the manual ELT starts from the CSV uploaded to the `source` volume.
 
 ## Dashboard preview
 
@@ -59,8 +59,8 @@ Data moves from an Amazon S3 bucket through a Unity Catalog external location, s
 ## Project highlights
 
 - Built a 5-page Power BI dashboard for attrition and workforce analysis. Handled the data formatting and data modelling (a fact table and dimension tables), wrote the KPIs as DAX queries, and used Power Query to validate the transformed data from Databricks.
-- Built the data pipeline manually, following the ETL structure, then created a Spark Declarative Pipeline version of that ETL and ran it as a single task in a Databricks Job.
-- Ingested the dataset from Amazon S3 with least-privilege IAM rules, loaded it into Unity Catalog tables and processed it through the stages of the medallion architecture. During testing, the manual ETL uses a CSV uploaded to a Unity Catalog volume as its primary source. The Spark Declarative Pipeline uses the AWS S3 external table as its main source.
+- Built the data pipeline manually, following the ELT structure, then created a Spark Declarative Pipeline version of that ELT and ran it as a single task in a Databricks Job.
+- Ingested the dataset from Amazon S3 with least-privilege IAM rules, loaded it into Unity Catalog tables and processed it through the stages of the medallion architecture. During testing, the manual ELT uses a CSV uploaded to a Unity Catalog volume as its primary source. The Spark Declarative Pipeline uses the AWS S3 external table as its main source.
 
 ## Tech stack
 
@@ -71,8 +71,8 @@ Data moves from an Amazon S3 bucket through a Unity Catalog external location, s
 | Governance and storage     | Unity Catalog, Delta Lake, Unity Catalog volume                                                   |
 | Architecture               | Medallion (Bronze, Silver, Gold)                                                                  |
 | Languages                  | Python, PySpark, SQL (Spark SQL)                                                                  |
-| Declarative ETL            | Spark Declarative Pipeline (`HR-ETL-pipeline`)                                                    |
-| Orchestration              | Databricks Job (`Job-HR-ETL-pipeline`)                                                            |
+| Declarative ELT            | Spark Declarative Pipeline (`executable-ELT-pipeline`)                                                    |
+| Orchestration              | Databricks Job (`Job-ELT-pipeline`)                                                            |
 | Visualization              | Power BI Desktop, DAX, Power Query                                                                |
 | Data modelling             | Fact and dimension tables with many-to-one relationships in Power BI                              |
 
@@ -94,30 +94,30 @@ The `eda` notebook found no missing values, no duplicate employee IDs and no sco
 
 ## Data ingestion
 
-The two versions of the ETL start from different sources:
+The two versions of the ELT start from different sources:
 
-| ETL version                | Primary source                                            | Reason                                                                                |
+| ELT version                | Primary source                                            | Reason                                                                                |
 | -------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| Manual notebook ETL        | CSV uploaded to the Unity Catalog volume `source.dataset` | The project is in the testing phase, so the file is uploaded directly to the catalog. |
+| Manual notebook ELT        | CSV uploaded to the Unity Catalog volume `source.dataset` | The project is in the testing phase, so the file is uploaded directly to the catalog. |
 | Spark Declarative Pipeline | AWS S3 external table                                     | S3 is the main source of the declarative pipeline.                                    |
 
 **Ingestion from Amazon S3.** The dataset is stored in an Amazon S3 bucket, and an AWS IAM role with least-privilege access to the bucket lets Databricks read it. In Unity Catalog, the role is registered as a storage credential and the bucket path as an external location. An external table over the bucket is the source of the declarative pipeline. The data is then transformed into tables in Unity Catalog and processed through the Bronze, Silver and Gold stages.
 
-The manual ETL reads the file named in `configs/project_config.py` from the volume.
+The manual ELT reads the file named in `configs/project_config.py` from the volume.
 
 ## Unity Catalog layout
 
 | Level   | Name         | Contents                                                                                                                               |
 | ------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
 | Catalog | `hr_catalog` | the whole project                                                                                                                      |
-| Schema  | `source`     | volume `dataset` with the uploaded CSV (source of the manual ETL) and the S3 external table (source of the Spark Declarative Pipeline) |
+| Schema  | `source`     | volume `dataset` with the uploaded CSV (source of the manual ELT) and the S3 external table (source of the Spark Declarative Pipeline) |
 | Schema  | `bronze`     | `employee`                                                                                                                             |
 | Schema  | `silver`     | `employee`                                                                                                                             |
 | Schema  | `gold`       | `employee`, `dim_department`, `dim_job_role`                                                                                           |
 
 The notebook tables are managed Delta tables, referenced as `catalog.schema.table`. Their names and paths are defined once in `configs/project_config.py`.
 
-## Manual ETL (notebooks)
+## Manual ELT (notebooks)
 
 **Bronze: raw ingestion** (`bronze_ingestion`)
 
@@ -144,14 +144,14 @@ The notebook tables are managed Delta tables, referenced as `catalog.schema.tabl
 
 ## Declarative pipeline
 
-The manual notebook ETL above was recreated as a Spark Declarative Pipeline, `HR-ETL-pipeline`, which the Databricks Job runs. The pipeline reads the AWS S3 external table as its main source and applies the same Bronze, Silver and Gold transformations. It publishes its own tables in a separate Unity Catalog schema, apart from the notebook tables.
+The manual notebook ELT above was recreated as a Spark Declarative Pipeline, `executable-ELT-pipeline`, which the Databricks Job runs. The pipeline reads the AWS S3 external table as its main source and applies the same Bronze, Silver and Gold transformations. It publishes its own tables in a separate Unity Catalog schema, apart from the notebook tables.
 
 ## Job orchestration
 
-The Databricks Job `Job-HR-ETL-pipeline` runs the whole ETL as a single task, which starts the Spark Declarative Pipeline. Inside the pipeline, the layers run in this order:
+The Databricks Job `Job-ELT-pipeline` runs the whole ELT as a single task, which starts the Spark Declarative Pipeline. Inside the pipeline, the layers run in this order:
 
 ```
-Job-HR-ETL-pipeline
+Job-ELT-pipeline
 └── one task: run the Spark Declarative Pipeline
         Bronze ──► Silver ──► Gold ──┬──► department dimension table
                                      ├──► job role dimension table
@@ -162,7 +162,7 @@ Job-HR-ETL-pipeline
 
 ## Power BI dashboard
 
-The report `employee-attrition-and-workforce-analysis.pbix` is in the `power bi` folder. It is built in Power BI Desktop in Import mode, so refresh it after each ETL run.
+The report `employee-attrition-and-workforce-analysis.pbix` is in the `power bi` folder. It is built in Power BI Desktop in Import mode, so refresh it after each ELT run.
 
 ### Report pages and business questions
 
@@ -178,7 +178,7 @@ Each of the five pages answers one business question:
 
 ### Data model
 
-Power Query connects to Databricks through the Databricks connector and loads three tables from `hr_catalog.gold`. It was also used to validate the transformed data. The saved queries have no transformation steps, because the data is already shaped upstream in the ETL.
+Power Query connects to Databricks through the Databricks connector and loads three tables from `hr_catalog.gold`. It was also used to validate the transformed data. The saved queries have no transformation steps, because the data is already shaped upstream in the ELT.
 
 | Table            | Rows  | Role                                               |
 | ---------------- | ----- | -------------------------------------------------- |
@@ -208,7 +208,7 @@ All KPIs are DAX measures in `_Measures`, written in the DAX query view. They re
 
 ```
 .
-├── HR-ETL-pipeline/
+├── executable-ELT-pipeline/
 │   └── transformations/                                 source of the Spark Declarative Pipeline
 ├── configs/
 │   └── project_config.py                                catalog, schema, volume and table names
@@ -224,7 +224,7 @@ All KPIs are DAX measures in `_Measures`, written in the DAX query view. They re
 │   └── dashboard_build_guide.md                         guide for building a dashboard in Power BI
 ├── setup/
 │   └── project_setup                                    creates the catalog, schemas and volume
-├── transformations/                                     the manual notebook ETL
+├── transformations/                                     the manual notebook ELT
 │   ├── bronze/
 │   │   └── bronze_ingestion
 │   ├── silver/
